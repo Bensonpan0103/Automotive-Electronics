@@ -37,25 +37,27 @@ Network topology 是指網路中各個節點之間的連接方式。不同的拓
 
 ## 5. Bus Topology
 
-Bus topology 是車用網路中非常常見的架構。所有節點都連接在同一條主要通訊線上，資料會在 Bus 上傳送，所有節點都可以接收到訊息，再依照訊息內容判斷是否需要處理。
+Bus topology 是車用網路中非常常見的架構，也稱為 Linear bus（線性匯流排）。所有節點都透過短連接線連接在同一條主要通訊線（Main line）上，資料會在 Bus 上傳送，所有節點都可以接收到訊息，再依照訊息內容判斷是否需要處理。
 
 Bus topology 的優點是架構簡單、成本低、線材少，而且容易增加新的節點。CAN 與 LIN 都常使用 Bus topology。
 
-不過，Bus topology 也有缺點。如果某一個節點故障，其他節點通常仍可繼續通訊；但如果主 Bus 線路斷裂，整個網路可能會失效。因此，在安全性要求較高的系統中，單純 Bus topology 可能不足以滿足需求。
+不過，Bus topology 也有缺點。如果某一個節點故障，該節點的資料將無法繼續傳送，但其他節點之間仍可繼續通訊；然而一旦主 Bus 線路斷裂（例如電纜斷線），整個網路將完全失效。因此，在安全性要求較高的系統中，單純 Bus topology 可能不足以滿足需求。
 
 ## 6. Star Topology
 
-Star topology 是所有節點都連接到中央節點，例如 Hub 或 Gateway。資料交換會經過中央節點進行轉送。
+Star topology 是所有節點都透過單一連接線連接到中央節點（Repeater 或 Hub）。資料交換會經過中央節點進行轉送，且網路容易在有剩餘容量時擴充新節點。
 
-Star topology 的優點是容易管理，也容易判斷是哪一條連接線或哪一個節點發生問題。如果單一節點或單一連接線故障，其他節點仍可繼續運作。
+Star topology 可進一步區分為 **Active star** 與 **Passive star**。Active star 的中央節點內含處理器，負責處理並轉發資料，網路效能主要取決於這個處理器的能力。Passive star 的中央節點則只是單純地將所有節點的 Bus 線路匯集在一起，本身不具備智慧處理能力。
 
-但是 Star topology 最大的缺點是中央節點非常重要。如果中央節點故障，整個網路可能會停止運作。因此，在安全關鍵系統中，中央節點通常需要冗餘設計，以避免單點故障。
+Star topology 的優點是容易管理與擴充，也容易判斷是哪一條連接線或哪一個節點發生問題。如果單一節點或單一連接線故障，其他節點仍可繼續運作。
+
+但是 Star topology 最大的缺點是中央節點非常重要。如果中央節點故障，整個網路將停止運作。因此，在煞車、轉向等安全關鍵系統中，討論使用 Star topology 時，中央節點必須設計為實體冗餘（Physically redundant），即使用多個主節點，讓安全關鍵節點可以並聯連接，避免單點故障。
 
 ## 7. Ring Topology
 
 Ring topology 是每個節點都與兩個鄰近節點相連，形成一個封閉環狀結構。資料會沿著環狀方向依序傳送。
 
-在 Single ring 中，資料通常朝單一方向傳輸。如果其中一個節點或一段連線故障，資料傳輸可能會中斷。為了提升可靠度，也可以使用 Double ring，使資料能夠雙向傳輸。如此一來，即使某一段連線故障，系統仍可能透過另一個方向完成通訊。
+在 Single ring 中，資料朝單一方向傳輸。每個節點收到資料後會先確認是否為自己的目標資料；若不是，則會執行 Repeater 功能，將訊號放大並轉發給下一個節點，直到資料抵達目的地，或繞回發送端後被丟棄。一旦其中一個節點或一段連線故障，資料傳輸將中斷，整個網路完全停止運作。為了提升可靠度，可以使用 Double ring，使資料能夠雙向傳輸。如此一來，即使單一節點或兩節點間的連線故障，資料仍可透過另一個方向送達所有正常節點。但若同時有多個節點或連線故障，仍無法排除網路異常的可能。
 
 MOST Bus 就常與 Ring topology 有關，特別是在車用影音娛樂系統中。
 
@@ -87,15 +89,15 @@ Bus access method 是指節點如何取得傳輸資料的權利。若多個節�
 
 Bus access method 大致可分為 Predictable method 與 Random method。
 
-Predictable method 會在通訊前就先規劃好每個節點的傳輸時間，因此可以避免碰撞。TDMA 就是這類方法，每個節點都有固定 Time slot，只能在自己的時間窗內傳送資料。
+Predictable method 會在通訊前就先規劃好每個節點的傳輸時間，因此可以避免碰撞。**TDMA（Time Division Multiple Access）** 就是這類方法，屬於 Deterministic（可預測）的存取方式。每個節點事先被分配固定的 Time slot，只能在自己的時間窗內傳送資料，整個網路依照固定排程運作。TDMA 通常不需要主節點來控制通訊流程，但也有部分設計允許在必要時切換不同的排程。由於每個節點必須嚴格在自己的時間窗內傳送，各節點的內部時鐘必須保持高度同步，否則 Time slot 將錯位，導致通訊失敗。
 
 Random method 則是節點在認為 Bus 空閒時就嘗試傳送。這種方式比較彈性，但可能發生碰撞，因此需要 Arbitration 或 Collision handling 機制。CAN Bus 就屬於這種事件驅動且具備仲裁能力的通訊系統。
 
 ## 12. Master-Slave 與 Multimaster
 
-Master-Slave 架構中，網路中有一個 Master 負責控制通訊流程。Slave 不能主動任意傳送資料，通常必須等 Master 詢問後才回應。LIN Bus 就是典型的 Master-Slave 通訊方式。
+Master-Slave 架構中，網路中有一個 Master 負責控制通訊流程，Master 透過輪詢（Interrogating）的方式與各個 Slave 溝通。Slave 通常只有在被 Master 詢問時才回應，不能主動任意傳送資料。LIN Bus 就是典型的 Master-Slave 通訊方式。不過，部分 Master-Slave 協定允許 Slave 在特定情況下主動聯絡 Master 以傳送訊息（例如車窗模組將車窗位置資訊主動回報給車門模組）。
 
-Master-Slave 的好處是架構簡單、成本低，而且容易控制通訊時序。缺點是 Master 很重要，如果 Master 故障，整個網路可能無法正常運作。
+Master-Slave 的好處是架構簡單、成本低，而且容易控制通訊時序。缺點是 Master 非常重要，如果 Master 故障，整個網路將無法正常運作。
 
 Multimaster 則是多個節點都可以主動發起傳輸。CAN Bus 就是 Multimaster 架構。這種方式的優點是彈性高，而且沒有單一 Master 控制整個通訊系統，因此系統可用性較高。不過，因為多個節點可能同時傳送資料，所以必須具備優先權判斷與 Arbitration 機制。
 
@@ -105,7 +107,7 @@ OSI Reference Model 是用來描述網路通訊架構的模型。完整 OSI 模�
 
 不過在車用通訊中，通常會簡化成三個主要層級：Physical Layer、Communication Layer 與 Application Layer。
 
-Physical Layer 負責實際訊號傳輸，例如電壓準位、線材、光纖、無線電波與資料速率。Communication Layer 則負責訊息格式、Bus access、Addressing、Error detection 與 Synchronization。Application Layer 則是實際處理車輛功能的應用程式，例如感測器資料、控制命令與診斷資訊。
+Physical Layer 負責實際訊號傳輸，定義電氣與程序參數，例如訊號電壓準位、線材、光纖、無線電波與資料速率。Communication Layer 則負責以下功能：訊息框格式（Message frame format）、Bus access control、訊息定址（Message addressing）、碰撞偵測與處理（Detection and handling of collisions）、網路節點同步（Network node synchronization）與校驗和計算（Checksum calculation）。Application Layer 則是實際處理車輛功能的應用程式，是唯一受使用者或感測器輸入影響的協定層，例如感測器資料、控制命令與診斷資訊。
 
 ## 14. Event-Driven Communication
 
@@ -113,15 +115,22 @@ Event-driven communication 是指當事件發生時才傳送訊息。例如駕�
 
 這種方式的優點是 Bus 使用效率高，因為只有真正需要傳送的事件才會佔用通訊資源。此外，它對非同步事件反應快，適合大多數車身控制與一般控制應用。
 
-但 Event-driven communication 的缺點是時間不完全可預測。如果同一時間有許多節點都想傳送資料，訊息可能會被延遲。當 Bus loading 過高時，某些低優先權訊息甚至可能無法即時傳送。因此，這種方式不一定適合對時間要求非常嚴格的 Safety-critical system。
+但 Event-driven communication 的缺點是 Non-deterministic，也就是無法事先保證每一筆訊息都能在規定時間內送達，因此難以正式驗證通訊時序的正確性。如果同一時間有許多節點都想傳送資料，訊息可能會被延遲。當 Bus loading 過高時，某些低優先權訊息甚至可能無法即時傳送。因此，這種方式不適合對時間要求非常嚴格的 Safety-critical system。
 
 ## 15. Time-Triggered Communication
 
-Time-triggered communication 是指所有訊息都依照事先規劃好的時間表傳送。每個節點都被分配固定的 Time slot，只能在自己的時間窗內傳送資料。
+Time-triggered communication 是指所有訊息都依照事先規劃好的時間表傳送。每個節點都被分配固定的 Time slot，只能在自己的時間窗內傳送資料。對於 Brake-by-wire、Steer-by-wire 等 Safety-critical system 而言，訊息是否能在正確時間內送達非常重要，因此 Time-triggered communication 比 Event-driven communication 更適合這類應用。
 
-這種方式的最大優點是 Deterministic，也就是通訊時間可以被預測與驗證。對於 Brake-by-wire、Steer-by-wire 等 Safety-critical system 而言，訊息是否能在正確時間內送達非常重要，因此 Time-triggered communication 比 Event-driven communication 更適合這類應用。
+Time-triggered communication 的優點包含：
+- **Deterministic**：通訊時序可被預測與正式驗證。
+- **Punctual data transmission**：資料在規定的時間窗內準時送達。
+- **可靠偵測並隔離故障節點**：遺漏的訊息可立即被偵測，故障節點也能被隔離。
 
-不過，Time-triggered communication 的缺點是彈性較低。因為所有傳輸時間都必須事先規劃，所以系統擴充或修改時，需要重新檢查整體通訊排程。此外，所有節點都必須有精準同步的時鐘，否則 Time slot 可能會錯位。
+不過，Time-triggered communication 的缺點是彈性較低。因為所有傳輸時間都必須事先規劃，所以系統擴充或修改時，需要重新檢查整體通訊排程，且擴充容量必須預留在最初的設計中。對非同步事件的反應時間也較差，因為事件必須等到下一個 Time slot 才能傳送。此外，所有節點都必須有精準同步的時鐘，否則 Time slot 可能會錯位。
+
+Time-triggered system 還有一個重要機制是 **Bus Guardian**。Bus Guardian 的作用是防止故障節點在非屬於自己的 Time slot 傳送資料，避免干擾整個網路的通訊。這使得 Time-triggered 系統能夠建構出更高可靠度的容錯架構。
+
+此外，Time-triggered 通訊系統還支援 **Composability**：若系統具備這個特性，修改某一個控制單元不會影響其他控制單元的功能。因此，驗證一個修改後的控制單元時，只需要確認該子系統本身運作正確，而不需要重新驗證整個系統。這大幅降低了整合複雜系統時的時間與成本。
 
 ## 16. Real-Time Capability
 
@@ -147,9 +156,11 @@ Class C+ 是更高速且具備即時性的通訊，資料率可到約 10 Mbps，
 
 Class D 則是超過 10 Mbps 的高速多媒體通訊，常用於音訊與影像傳輸，代表協定是 MOST。
 
+此外，PDF 的分類表中另列有 **TTP（Time-triggered Protocol）**，屬於 Drive-by-wire 等級。TTP 是一種安全關鍵通訊協定，典型速率約 10 Mbit/s，採用 Time-driven 控制機制與 Star topology，主要應用於煞車、轉向、鐵路號誌或航空起落架等高安全等級系統，目前多見於高級車款與航空、軌道控制系統。
+
 ## 18. CAN Bus
 
-CAN 的全名是 Controller Area Network，是目前車用系統中最常見的通訊協定之一。CAN 最早由 Bosch 發展，主要目的是讓車內 ECU 能夠用可靠且低成本的方式進行資料交換。
+CAN 的全名是 Controller Area Network，是目前車用系統中最常見的通訊協定之一。CAN 最早由 Bosch 發展，並於 1991 年首次搭載於量產車 Mercedes-Benz 500E，主要目的是讓車內 ECU 能夠用可靠且低成本的方式進行資料交換。
 
 CAN 採用 Multimaster 架構，也就是每個節點都可以主動傳送資料。CAN 也是 Message-oriented system，訊息中不是指定某個接收者，而是使用 Identifier 表示訊息的種類與優先權。
 
@@ -157,9 +168,9 @@ CAN 的一個重要特點是 Arbitration。當多個節點同時想要傳送資�
 
 ## 19. CAN-C 與 CAN-B
 
-CAN-C 通常指 High-Speed CAN，傳輸速率最高可到 1 Mbps，主要用於 Drivetrain 與 Chassis，例如引擎控制、變速箱控制、ABS、ESP 與 ACC。這些系統需要較快的反應時間，也需要較高的通訊可靠度。
+CAN-C 通常指 High-Speed CAN，傳輸速率範圍為 10 kbit/s 到 1 Mbit/s，最多支援 10 個節點，主要用於 Drivetrain 與 Chassis，例如引擎控制、變速箱控制、ABS、ESP 與 ACC。這些系統需要較快的反應時間，也需要較高的通訊可靠度。
 
-CAN-B 通常指 Low-Speed CAN，傳輸速率最高約 125 kbps，主要用於 Comfort 與 Interior 系統，例如車門模組、空調、座椅、燈光與車窗。這些功能對速度要求較低，因此可以使用成本較低的通訊方式。
+CAN-B 通常指 Low-Speed CAN，傳輸速率最高約 125 kbit/s，最多支援 24 個節點，主要用於 Comfort 與 Interior 系統，例如車門模組、空調、座椅、燈光與車窗。這些功能對速度要求較低，因此可以使用成本較低的通訊方式。
 
 簡單來說，CAN-C 偏向安全與即時控制，CAN-B 偏向車身舒適功能。
 
@@ -167,15 +178,15 @@ CAN-B 通常指 Low-Speed CAN，傳輸速率最高約 125 kbps，主要用於 Co
 
 LIN 的全名是 Local Interconnect Network，是一種低成本、低速率的車用通訊協定。LIN 通常用於不需要高速傳輸的簡單裝置，例如車窗馬達、後視鏡調整、座椅控制、雨刷與車內照明。
 
-LIN 採用 Master-Slave 架構。通常由一個 Master 控制整個 LIN network，Slave 節點只有在被 Master 詢問時才回應。這種方式讓 LIN 的硬體與軟體設計都相對簡單，因此成本低。
+LIN 採用 Master-Slave 架構，且控制機制為 **Time-driven**：Master 依照固定時間排程輪詢各 Slave，Slave 節點只有在被 Master 問詢時才回應。這種方式讓 LIN 的硬體與軟體設計都相對簡單，因此成本低。
 
-LIN 的資料速率通常最高約 20 kbps。雖然速度不快，但對於簡單致動器與感測器來說已經足夠。因此，LIN 常被視為 CAN 的低成本延伸，用來連接不需要直接接上 CAN Bus 的簡單設備。
+LIN 的資料速率通常最高約 20 kbit/s，最多支援 16 個節點。LIN 使用單一導線（Single wire）傳輸，這是它成本特別低的重要原因之一。雖然速度不快，但對於簡單致動器與感測器來說已經足夠。因此，LIN 常被視為 CAN 的低成本延伸，用來連接不需要直接接上 CAN Bus 的簡單設備。
 
 ## 21. FlexRay
 
-FlexRay 是一種為高安全性與高即時性應用設計的車用通訊協定。它的資料速率通常可達 10 Mbps，遠高於傳統 CAN。
+FlexRay 是一種為高安全性與高即時性應用設計的車用通訊協定。它的資料速率典型為 10 Mbit/s，最高可達 20 Mbit/s，遠高於傳統 CAN。
 
-FlexRay 的重要特色是支援 Time-triggered communication，因此能夠提供 Deterministic transmission。每個節點可以依照事先規劃好的時間表傳送資料，避免因 Bus collision 造成不可預測延遲。
+FlexRay 的重要特色是同時支援 **Time-triggered** 與 **Event-driven** 兩種通訊模式：Static segment 採用時間觸發，提供 Deterministic transmission；Dynamic segment 則採用事件驅動，保留彈性。每個節點可以依照事先規劃好的時間表傳送資料，避免因 Bus collision 造成不可預測延遲。FlexRay 最常使用的拓樸為 Star topology，理論上最多可支援 2,048 個節點，但在 Passive bus/star 架構下每段最多 22 個節點。
 
 此外，FlexRay 也支援冗餘通道，可提升 Fault tolerance。這讓 FlexRay 適合用於 Brake-by-wire、Steer-by-wire、主動懸吊與其他安全關鍵系統。
 
@@ -185,9 +196,9 @@ FlexRay 的重要特色是支援 Time-triggered communication，因此能夠提�
 
 MOST 的全名是 Media Oriented Systems Transport，主要用於車用多媒體與 Infotainment 系統。MOST 可以使用光纖或電氣傳輸媒介，常見拓樸為 Ring topology。
 
-MOST 的設計目標不是一般控制訊號，而是高品質音訊與影像資料傳輸。例如車上的音響主機、CD/DVD 播放器、導航系統、顯示器與擴大機，都可能透過 MOST Bus 傳送資料。
+MOST 的設計目標不是一般控制訊號，而是高品質音訊與影像資料傳輸，最多支援 64 個節點。例如車上的音響主機、CD/DVD 播放器、導航系統、顯示器與擴大機，都可能透過 MOST Bus 傳送資料。
 
-教材中提到，CD 品質音訊需要穩定且同步的資料傳輸。MOST 具備同步傳輸能力，因此適合用於音訊串流。對比 CAN 或 LIN，MOST 更適合大量且連續的影音資料，而不是低速控制訊號。
+CD 品質的音訊數位傳輸需要 16-bit 解析度與 44.1 kHz 取樣率，單聲道約需 1.35 Mbit/s 的穩定資料速率。MOST 具備同步傳輸能力，能保證這種連續且穩定的資料流，因此適合用於音訊串流。對比 CAN 或 LIN，MOST 更適合大量且連續的影音資料，而不是低速控制訊號。
 
 ## 23. Bluetooth
 
@@ -244,14 +255,15 @@ ACC，也就是 Adaptive Cruise Control，是典型的跨系統功能。它需�
 ## 30. 各通訊協定比較
 
 | 通訊協定 | 主要用途 | 傳輸速率 | 控制方式 | 典型應用 |
-|---|---|---:|---|---|
-| LIN | 低成本感測器與致動器 | 約 20 kbps | Master-Slave | 車窗、後視鏡、雨刷 |
-| CAN-B | 車身與舒適功能 | 約 125 kbps | Event-driven | 空調、燈光、座椅 |
-| CAN-C | 動力與底盤控制 | 最高約 1 Mbps | Event-driven | 引擎、ABS、ESP |
-| FlexRay | 安全關鍵即時控制 | 約 10 Mbps | Time-triggered | Brake-by-wire、Steer-by-wire |
-| MOST | 多媒體影音傳輸 | 約 25 Mbps | Synchronous | 音響、導航、影片 |
-| Bluetooth | 短距離無線連接 | 約數 Mbps | Wireless | 手機連接、免持通話 |
-| Automotive Ethernet | 高頻寬車用骨幹網路 | 100 Mbps 以上 | Switched network | ADAS、自動駕駛、Camera |
+|---|---|---|---|---|
+| LIN | 低成本感測器與致動器 | 最高 20 kbit/s | Time-driven (Master-Slave) | 車窗、後視鏡、雨刷 |
+| CAN-B | 車身與舒適功能 | 最高 125 kbit/s | Event-driven | 空調、燈光、座椅 |
+| CAN-C | 動力與底盤控制 | 10 kbit/s 至 1 Mbit/s | Event-driven | 引擎、ABS、ESP |
+| TTP | 安全關鍵 Drive-by-wire | 典型 10 Mbit/s | Time-driven | 煞車、轉向、航空起落架 |
+| FlexRay | 安全關鍵即時控制 | 典型 10 Mbit/s，最高 20 Mbit/s | Time and event-driven | Brake-by-wire、Steer-by-wire |
+| MOST | 多媒體影音傳輸 | 最高 22.5 Mbit/s | Time and event-driven | 音響、導航、影片 |
+| Bluetooth | 短距離無線連接 | 最高 3 Mbit/s (v2.0) | Event-driven | 手機連接、免持通話 |
+| Automotive Ethernet | 高頻寬車用骨幹網路 | 100 Mbit/s 以上 | Switched network | ADAS、自動駕駛、Camera |
 
 ## 31. 未來發展趨勢
 
