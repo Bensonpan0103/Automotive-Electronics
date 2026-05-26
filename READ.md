@@ -182,15 +182,23 @@ LIN 採用 Master-Slave 架構，且控制機制為 **Time-driven**：Master 依
 
 LIN 的資料速率通常最高約 20 kbit/s，最多支援 16 個節點。LIN 使用單一導線（Single wire）傳輸，這是它成本特別低的重要原因之一。雖然速度不快，但對於簡單致動器與感測器來說已經足夠。因此，LIN 常被視為 CAN 的低成本延伸，用來連接不需要直接接上 CAN Bus 的簡單設備。
 
-## 21. FlexRay
+## 21. TTP（Time-Triggered Protocol）
 
-FlexRay 是一種為高安全性與高即時性應用設計的車用通訊協定。它的資料速率典型為 10 Mbit/s，最高可達 20 Mbit/s，遠高於傳統 CAN。
+TTP 的全名是 Time-Triggered Protocol（時間觸發協定），由奧地利維也納工業大學（TU Wien）研究團隊開發，並由 TTA Group 負責標準化推廣。TTP 屬於 SAE Drive-by-wire 等級，專為高安全性、高可靠度的安全關鍵應用而設計。
 
-FlexRay 的重要特色是同時支援 **Time-triggered** 與 **Event-driven** 兩種通訊模式：Static segment 採用時間觸發，提供 Deterministic transmission；Dynamic segment 則採用事件驅動，保留彈性。每個節點可以依照事先規劃好的時間表傳送資料，避免因 Bus collision 造成不可預測延遲。FlexRay 最常使用的拓樸為 Star topology，理論上最多可支援 2,048 個節點，但在 Passive bus/star 架構下每段最多 22 個節點。
+TTP 採用純粹的 **Time-driven** 控制機制，所有訊息皆依照事先規劃好的靜態排程傳送。每個節點被分配固定的 Time slot，通訊行為完全可預測且可被正式驗證（Formally verifiable），是典型的 Deterministic 通訊系統。
 
-此外，FlexRay 也支援冗餘通道，可提升 Fault tolerance。這讓 FlexRay 適合用於 Brake-by-wire、Steer-by-wire、主動懸吊與其他安全關鍵系統。
+TTP 的 Bus type 同時支援 Conventional bus 與 Optical bus，最常使用的拓樸為 **Star topology**，使用銅導線（Twisted pair）傳輸。PDF 中資料速率標示為 Unspecified，但典型值為 **10 Mbit/s**，最大節點數亦未明確規格化（Unspecified）。
 
-不過，FlexRay 的成本與複雜度較高，因此並不是所有車輛都會大量使用。近年來，部分原本 FlexRay 的應用也逐漸被 Automotive Ethernet 與其他新架構取代。
+TTP 主要應用於安全關鍵環境（Safety-related networking），例如：
+- 汽車煞車控制（Brake-by-wire）
+- 汽車轉向控制（Steer-by-wire）
+- 鐵路號誌系統（Railway signal boxes）
+- 航空起落架控制（Aircraft landing gear）
+
+目前 TTP 主要部署於高級車款、航空器與軌道控制系統。由於 TTP 完全基於時間觸發原則，它天然具備 Bus Guardian 與 Composability 特性：Bus Guardian 可防止故障節點佔用非屬於自己的 Time slot，而 Composability 則確保修改單一控制單元時，不需要重新驗證整個系統。
+
+與 FlexRay 相比，TTP 不具備動態事件驅動段（Dynamic segment），屬於純粹時間觸發協定，彈性較低但確定性更強。近年來 FlexRay 在車用市場的滲透率逐漸提升，而 TTP 在汽車以外的高安全應用（航空、軌道交通）中仍持續被採用。
 
 ## 22. MOST Bus
 
@@ -206,7 +214,17 @@ Bluetooth 是短距離無線通訊技術，在車用系統中主要用於手機�
 
 Bluetooth 的優點是使用方便，不需要實體線材，適合用於乘客裝置與車輛 Infotainment system 之間的連接。然而，Bluetooth 並不適合用於安全關鍵控制，例如煞車、轉向或引擎控制，因為這類功能需要更高的可靠度與即時性。
 
-## 24. Automotive Ethernet
+## 24. FlexRay
+
+FlexRay 是一種為高安全性與高即時性應用設計的車用通訊協定。它的資料速率典型為 10 Mbit/s，最高可達 20 Mbit/s，遠高於傳統 CAN。
+
+FlexRay 的重要特色是同時支援 **Time-triggered** 與 **Event-driven** 兩種通訊模式：Static segment 採用時間觸發，提供 Deterministic transmission；Dynamic segment 則採用事件驅動，保留彈性。每個節點可以依照事先規劃好的時間表傳送資料，避免因 Bus collision 造成不可預測延遲。FlexRay 最常使用的拓樸為 Star topology，理論上最多可支援 2,048 個節點，但在 Passive bus/star 架構下每段最多 22 個節點。
+
+此外，FlexRay 也支援冗餘通道，可提升 Fault tolerance。這讓 FlexRay 適合用於 Brake-by-wire、Steer-by-wire、主動懸吊與其他安全關鍵系統。
+
+不過，FlexRay 的成本與複雜度較高，因此並不是所有車輛都會大量使用。近年來，部分原本 FlexRay 的應用也逐漸被 Automotive Ethernet 與其他新架構取代。
+
+## 25. Automotive Ethernet
 
 Automotive Ethernet 是近年車用通訊中非常重要的技術。隨著 ADAS、自動駕駛、車載攝影機、Radar、LiDAR 與高解析度感測器增加，傳統 CAN、LIN 或 FlexRay 的頻寬已經逐漸不足。
 
@@ -214,7 +232,7 @@ Automotive Ethernet 的優點是頻寬高、可擴充性強，並且能使用 Sw
 
 在未來車輛中，Automotive Ethernet 常被用於連接 Camera、Radar、LiDAR、Domain Controller、Central Computer 與 Infotainment system。它也是 Software-defined vehicle 與 Zonal architecture 的重要基礎。
 
-## 25. Gateway
+## 26. Gateway
 
 由於車內會同時存在多種不同 Bus system，例如 CAN、LIN、MOST、FlexRay 與 Ethernet，因此不同網路之間需要 Gateway 進行資料轉換。
 
@@ -222,7 +240,7 @@ Gateway 可以理解成翻譯器。它會接收某一個網路上的資料，轉
 
 Gateway 架構可分為 Central gateway 與 Distributed gateway。Central gateway 是所有 Bus 都連接到同一個中央 Gateway，方便集中管理。Distributed gateway 則是在不同區域放置多個 Gateway，由各 Gateway 負責局部網路間轉換。
 
-## 26. 實例：方向燈訊號傳輸
+## 27. 實例：方向燈訊號傳輸
 
 當駕駛操作方向燈撥桿時，方向燈開關的訊號會先傳送到 Steering Column Control Unit。該控制單元判斷駕駛要左轉或右轉後，會將訊息送到 Comfort CAN。
 
@@ -230,7 +248,7 @@ Gateway 架構可分為 Central gateway 與 Distributed gateway。Central gatewa
 
 如果車輛有拖車連接裝置，Trailer Recognition Control Unit 也可以透過 Comfort CAN 接收方向燈訊息，並控制拖車上的方向燈。這個例子說明了同一個駕駛操作事件，可以透過車用網路同時影響多個系統。
 
-## 27. 實例：雨刷控制
+## 28. 實例：雨刷控制
 
 雨刷控制也是 CAN 與 LIN 搭配使用的典型例子。當駕駛選擇雨刷段位時，訊號會先送到 Steering Column Control Unit。該控制單元將雨刷段位資訊送到 Comfort CAN。
 
@@ -238,7 +256,7 @@ Gateway 架構可分為 Central gateway 與 Distributed gateway。Central gatewa
 
 這種設計的好處是，雨刷馬達這類簡單致動器不需要直接連接到成本較高的 CAN Bus，而是透過較低成本的 LIN 進行控制。
 
-## 28. 實例：Adaptive Cruise Control
+## 29. 實例：Adaptive Cruise Control
 
 ACC，也就是 Adaptive Cruise Control，是典型的跨系統功能。它需要 Radar sensor 偵測前方車輛距離，並與 Engine Management、ESP、Transmission Control 等系統協同運作。
 
@@ -246,13 +264,13 @@ ACC，也就是 Adaptive Cruise Control，是典型的跨系統功能。它需�
 
 這個例子可以看出，現代汽車的功能已經不是單一 ECU 可以完成，而是多個系統透過車用網路共同協作的結果。
 
-## 29. 實例：多媒體系統
+## 30. 實例：多媒體系統
 
 在高階車輛中，Infotainment system 可能包含 Head unit、Radio tuner、Amplifier、Display、Speakers 與 Control element。當使用者選擇收聽某個電台時，Head unit 會控制 Radio tuner 選台，並透過 MOST Bus 建立音訊通道，將聲音送到 Amplifier，再由喇叭播放。
 
 同時，車速資訊也可能透過 CAN/MOST Gateway 傳送到 Amplifier。Amplifier 可以根據車速調整音量，讓車速變快、車內噪音變大時，自動提高音量。這就是車用網路支援跨系統功能的例子。
 
-## 30. 各通訊協定比較
+## 31. 各通訊協定比較
 
 | 通訊協定 | 主要用途 | 傳輸速率 | 控制方式 | 典型應用 |
 |---|---|---|---|---|
@@ -265,7 +283,7 @@ ACC，也就是 Adaptive Cruise Control，是典型的跨系統功能。它需�
 | Bluetooth | 短距離無線連接 | 最高 3 Mbit/s (v2.0) | Event-driven | 手機連接、免持通話 |
 | Automotive Ethernet | 高頻寬車用骨幹網路 | 100 Mbit/s 以上 | Switched network | ADAS、自動駕駛、Camera |
 
-## 31. 未來發展趨勢
+## 32. 未來發展趨勢
 
 未來車輛的電子架構正從傳統分散式 ECU 架構，逐漸走向 Domain architecture 與 Zonal architecture。
 
@@ -277,10 +295,10 @@ Domain architecture 會將功能相近的系統整合到 Domain Controller，例
 
 此外，Software-defined vehicle 也是未來趨勢。車輛功能將越來越依賴軟體更新，因此通訊網路不只是傳輸資料的工具，也會成為整車電子電氣架構的核心。
 
-## 32. 結論
+## 33. 結論
 
 車用通訊系統是現代汽車電子化與智慧化的基礎。由於車內 ECU 數量不斷增加，傳統點對點接線已經無法滿足成本、重量、可靠度與功能整合的需求。
 
-不同的車用通訊協定各有適合的應用場景。LIN 適合低成本與低速控制，CAN 適合一般車身、動力與底盤控制，FlexRay 適合安全關鍵與即時系統，MOST 適合影音多媒體傳輸，Bluetooth 適合短距離無線連接，而 Automotive Ethernet 則是未來高頻寬車用網路的重要方向。
+不同的車用通訊協定各有適合的應用場景。LIN 適合低成本與低速控制，CAN 適合一般車身、動力與底盤控制，FlexRay 適合安全關鍵與即時系統，TTP 適合需要最高確定性的純時間觸發安全關鍵應用（如航空起落架、鐵路號誌），MOST 適合影音多媒體傳輸，Bluetooth 適合短距離無線連接，而 Automotive Ethernet 則是未來高頻寬車用網路的重要方向。
 
 整體來說，車用網路讓不同系統能夠共享資訊並協同運作，使現代車輛能夠實現更高的安全性、舒適性、智慧化與自動化功能。
